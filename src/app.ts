@@ -1,6 +1,8 @@
 import express from "express"
 import cors from "cors"
 import authRouter from "./modules/auth/auth.routes";
+import eventRouter from "./modules/event/event.routes";
+import bookingRoutes from "./modules/booking/booking.routes";
 const app = express();
 app.use(cors({origin: "http://localhost:3000"}))
 app.use(express.json())
@@ -17,4 +19,8 @@ app.post("/api/v1/tickets", (req : express.Request, res : express.Response)=> {
     // Handle ticket creation logic here
     res.status(201).send({message: "Ticket created successfully", ticket: {title, description}});
 });
+app.use("/api/v1/events",eventRouter);
+app.use("/api/v1/bookings", bookingRoutes);
+
+
 export default app
