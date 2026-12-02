@@ -43,8 +43,43 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
     }
 }
 
+
+const updatedEvent: RequestHandler = async (req, res, next) => {    
+    try {
+        const rowId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const organizerId = req.user?.id;
+        const result = await eventService.updatedEvent(String(rowId ?? ""), req.body, organizerId!);
+        res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+
+
+const deleteEvent: RequestHandler = async (req, res, next) => {
+    try {
+        const rowId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const organizerId = req.user?.id;
+        await eventService.deleteEvent(String(rowId ?? ""), organizerId!);
+        res.status(200).json({
+            success: true,
+            message: "Event deleted successfully",
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+}
+
 export const eventController = {
     createEvent,
     getAllEvents,
     getSingleEvent,
+    updatedEvent,
+    deleteEvent
 }

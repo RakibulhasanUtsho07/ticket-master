@@ -71,12 +71,26 @@ const findEventsByOrganizerId = async (organizerId: number): Promise<IEvent[]> =
     const result = await pool.query('SELECT * FROM events WHERE organizer_id = $1', [organizerId]);
     return result.rows;
 }
-
+const updateEventById = async (id: number, fields: Record<string, unknown>): Promise<IEvent> => {
+    const keys = Object.keys(fields);
+    const setClause = keys.map((key, index) => `${key} = $${index + 1}`).join(", ");
+    const values = Object.values(fields);
+     const result = await pool.query(
+        `UPDATE events SET ${setClause}, updated_at = NOW() WHERE id = $${keys.length + 1} RETURNING *`,
+        [...values, id]
+    );
+    return result.rows[0];
+}
+const deleteEventById = async (id: number): Promise<void> => {
+    await pool.query('DELETE FROM events WHERE id = $1', [id]);
+}
 export const eventRepository = {
     createEvent,
     getAllEvents,   
     getEventById,
     getEventByIdWithOrganizer,
-    findEventsByOrganizerId
+    findEventsByOrganizerId,
+    updateEventById,
+    deleteEventById
 };
 

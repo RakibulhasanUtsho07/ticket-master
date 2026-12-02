@@ -21,3 +21,11 @@ export interface ICreateEventPayload {
   total_seats: number;
 }
 
+export interface IUpdateEventPayload {
+  title?: string;
+  description?: string;
+  location?: string;  
+  event_date?: string;
+  price?: number;
+  total_seats?: number;
+}
