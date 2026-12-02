@@ -67,3 +67,7 @@ src/
 │   └── AppError.ts            # Custom operational error class
 ├── app.ts                     # Express app configuration, routes, and 404/error handlers
 └── server.ts                  # Application entry point
+
+
+ JWT authentication flow : https://drive.google.com/file/d/1nvY1PuBnPxsTnZuNZYYCpjd_3Krj16g_/view?usp=sharing
+ Role based authorization (RBAC) : https://drive.google.com/file/d/1k-rHp5oxjDT_8wOUbCCbEcB1TugQ63QH/view?usp=sharing
