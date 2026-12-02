@@ -17,7 +17,19 @@ const createBooking = async (
         }
         return await bookingRepository.createBookingTransaction(eventId, userId, ticketBooked);
     }
+    const getMyBookings = async (userId: number) => {
+        return await bookingRepository.getBookingsByUserId(userId);
+    }
+    const cancelBooking = async (rowId: number, userId: number) => {
+        const bookingId = Number(rowId);
+        if(!Number.isInteger(bookingId) || bookingId <= 0){
+            throw new AppError(400, "Invalid booking ID");
+        }
+        return await bookingRepository.cancelBookingTransaction(bookingId, userId);
+    }
 
     export const bookingService = {
         createBooking,
+        getMyBookings,
+        cancelBooking
     }
