@@ -6,6 +6,7 @@ import auth from '../../middlewares/auth.middleware';
 const authRouter = express.Router();
 
 authRouter.post('/register', authController.register); 
+authRouter.post("/signup", authController.register);
 authRouter.post('/login', authController.login);
 authRouter.get('/me', auth(), (req: Request, res: Response) => {
   res.status(200).json({
