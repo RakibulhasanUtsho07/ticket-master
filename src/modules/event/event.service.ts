@@ -2,6 +2,7 @@ import { get } from "http";
 import type { ICreateEventPayload, IUpdateEventPayload } from "./event.interface";
 import { eventRepository } from "./event.repository";
 import { AppError } from "../../utils/AppError";
+import pool from "../../config/db";
 
 const createEvent = async (payload: ICreateEventPayload, organizerId: number) => {
     const { title, description, location, event_date, price, total_seats } = payload;
@@ -77,21 +78,30 @@ const updatedEvent = async (rowId: string, payload: IUpdateEventPayload, organiz
     return await eventRepository.updateEventById(id, updates);
 
 }
+const deleteEvent = async (rowId: string, organizerId: number) => {
+  const id = Number(rowId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+  const existingEvent = await eventRepository.getEventById(id);
+  if (!existingEvent) {
+    throw new AppError(404, "Event not found");
+  }
+  if (existingEvent.organizer_id !== organizerId) {
+    throw new AppError(403, "You are not authorized to delete this event");
+  }
 
-const deleteEvent = async (rowId: string, organizerId: number) => { 
-    const id = Number(rowId);
-    if(!Number.isInteger(id) || id <= 0){
-        throw new AppError(400, "Invalid event ID");
-    }
-    const existingEvent = await eventRepository.getEventById(id);
-    if (!existingEvent) {
-        throw new AppError(404, "Event not found");
-    }
-    if (existingEvent.organizer_id !== organizerId) {
-        throw new AppError(403, "You are not authorized to delete this event");
-    }
-     await eventRepository.deleteEventById(id);
-}
+  // কনফার্মড বুকিং চেক
+  const confirmedBookings = await pool.query(
+    "SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1",
+    [id]
+  );
+  if (confirmedBookings.rows.length > 0) {
+    throw new AppError(400, "Cannot delete event that has confirmed bookings");
+  }
+
+  return await eventRepository.deleteEventById(id);
+};
 export const eventService = {
     createEvent,
     getAllEvents,
